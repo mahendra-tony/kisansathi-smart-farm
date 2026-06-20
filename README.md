@@ -13,7 +13,7 @@
 
 ## 🚨 Problem We Are Solving
 
-India has **140 million farmers** who struggle daily with:
+India has **140 million farmers** who struggle daily with:-
 
 - ❌ No expert advice on crop diseases
 - ❌ No fair market price information
