@@ -294,7 +294,7 @@ price_alerts — id, crop_name, target_price,
 
 ## 🎯 Problem Statement Alignment
 
-| PS5 Requirement | KisanAI Solution |
+| Requirement | KisanAI Solution |
 |----------------|-----------------|
 | Domain expertise depth | Deep Indian agriculture knowledge in Claude AI |
 | Compliance and guardrail enforcement | CIB and RC banned pesticide blocking |
