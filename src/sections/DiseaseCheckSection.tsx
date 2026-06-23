@@ -144,7 +144,7 @@ const DiseaseCheckSection = () => {
 
   const renderResult = (res: DiagnosisResult, showImage = true, showActions = true) => (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-      {showImage && preview && <img src={preview} alt="Crop" className="w-full h-40 rounded-xl object-cover" />}
+      {showImage && preview && <img src={preview} alt="Uploaded photo of crop submitted for AI disease analysis" className="w-full h-40 rounded-xl object-cover" />}
       {res.raw ? (
         <div className="card-farm"><p className="text-sm text-foreground whitespace-pre-wrap">{res.raw}</p></div>
       ) : (
@@ -277,7 +277,7 @@ const DiseaseCheckSection = () => {
       ) : !result && !loading ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card-farm flex flex-col items-center py-12 gap-4">
           {preview ? (
-            <img src={preview} alt="Preview" className="w-32 h-32 rounded-xl object-cover" />
+            <img src={preview} alt="Preview of crop photo selected for disease detection" className="w-32 h-32 rounded-xl object-cover" />
           ) : (
             <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center">
               <Camera className="w-12 h-12 text-primary" />
@@ -291,7 +291,7 @@ const DiseaseCheckSection = () => {
         </motion.div>
       ) : loading ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card-farm flex flex-col items-center py-12 gap-4">
-          {preview && <img src={preview} alt="Analyzing" className="w-32 h-32 rounded-xl object-cover opacity-75" />}
+          {preview && <img src={preview} alt="Crop photo being analyzed by AI for disease symptoms" className="w-32 h-32 rounded-xl object-cover opacity-75" />}
           <Loader2 className="w-10 h-10 animate-spin text-primary" />
           <p className="text-sm font-semibold text-foreground">Analyzing your crop...</p>
         </motion.div>

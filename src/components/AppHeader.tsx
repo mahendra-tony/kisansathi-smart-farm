@@ -28,16 +28,20 @@ const AppHeader = () => {
   return (
     <header className="sticky top-0 z-50 bg-primary px-4 py-3 flex items-center justify-between shadow-md">
       <div className="flex items-center gap-2">
-        <span className="text-2xl">🌾</span>
-        <h1 className="text-xl font-extrabold text-primary-foreground tracking-tight">KisanAI</h1>
+        <span className="text-2xl" aria-hidden="true">🌾</span>
+        <h1 className="text-xl font-extrabold text-primary-foreground tracking-tight">
+          KisanAI <span className="font-normal text-sm opacity-90">— Smart Farming Assistant</span>
+        </h1>
       </div>
       <div className="flex items-center gap-2">
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setShowLangMenu(!showLangMenu)}
+            aria-label="Change language"
+            aria-expanded={showLangMenu}
             className="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
           >
-            <Globe className="w-5 h-5 text-primary-foreground" />
+            <Globe className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
           </button>
           {showLangMenu && (
             <div className="absolute right-0 top-full mt-1 bg-card border border-border rounded-lg shadow-lg py-1 min-w-[140px] z-50">
@@ -55,12 +59,19 @@ const AppHeader = () => {
             </div>
           )}
         </div>
-        <button className="relative p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors">
-          <Bell className="w-5 h-5 text-primary-foreground" />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+        <button
+          aria-label="View notifications"
+          className="relative p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
+        >
+          <Bell className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
+          <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" aria-hidden="true" />
         </button>
-        <button onClick={handleLogout} className="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors">
-          <LogOut className="w-5 h-5 text-primary-foreground" />
+        <button
+          onClick={handleLogout}
+          aria-label="Sign out"
+          className="p-2 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
+        >
+          <LogOut className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
         </button>
       </div>
     </header>

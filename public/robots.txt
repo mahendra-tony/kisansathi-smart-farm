@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://kisansathi-smart-farm.lovable.app/sitemap.xml

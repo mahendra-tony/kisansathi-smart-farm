@@ -1,0 +1,10 @@
+# KisanAI
+
+> KisanAI is an AI-powered smart farming super app for Indian farmers — crop advice, disease detection, market prices, soil health, land/machinery marketplace, and government schemes in 6 Indian languages.
+
+KisanAI helps farmers diagnose crop diseases from photos, get live mandi prices, check weather, find machinery and land, and chat with an AI farming assistant in English, Hindi, Kannada, Telugu, Tamil, or Malayalam.
+
+## Pages
+
+- [Home](/): Smart farming dashboard with AI chat, weather, market prices, disease check, soil health, marketplaces, and government schemes.
+- [Sign In](/auth): Phone-number login and signup for farmers.
