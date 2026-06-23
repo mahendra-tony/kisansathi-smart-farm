@@ -124,7 +124,7 @@ const Auth = () => {
             {isLogin ? "Sign Up" : "Sign In"}
           </button>
         </p>
-      </motion.div>
+      </motion.main>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Helmet } from "react-helmet-async";
 import AppHeader from "@/components/AppHeader";
 import BottomNav from "@/components/BottomNav";
 import HomeSection from "@/sections/HomeSection";
