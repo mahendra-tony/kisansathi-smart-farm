@@ -242,8 +242,9 @@ const HomeSection = () => {
           placeholder={t.chatPlaceholder} disabled={isLoading}
           className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
         <button onClick={() => sendMessage(input)} disabled={isLoading || !input.trim()}
+          aria-label="Send message to KisanAI assistant"
           className="p-2 rounded-lg bg-primary hover:opacity-90 transition-opacity disabled:opacity-50">
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" /> : <Send className="w-4 h-4 text-primary-foreground" />}
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-primary-foreground" aria-hidden="true" /> : <Send className="w-4 h-4 text-primary-foreground" aria-hidden="true" />}
         </button>
       </div>
     </div>
