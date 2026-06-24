@@ -21,7 +21,7 @@ interface Scheme {
   website: string;
 }
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+
 
 const HomeSection = () => {
   const { user } = useAuth();
