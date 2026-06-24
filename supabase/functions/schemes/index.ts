@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,16 +9,43 @@ const corsHeaders = {
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  try {
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const { data: claims, error: authErr } = await sb.auth.getClaims(authHeader.replace("Bearer ", ""));
+    if (authErr || !claims?.claims?.sub) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  } catch {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const { profile, language } = await req.json();
+
+    if (language !== undefined && typeof language !== "string") {
+      return new Response(JSON.stringify({ error: "Invalid language" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!API_KEY) throw new Error("API key not configured");
 
     const langMap: Record<string, string> = { hi: "Hindi", kn: "Kannada", te: "Telugu", ta: "Tamil", ml: "Malayalam", en: "English" };
     const langName = langMap[language] || "English";
 
-    const profileInfo = profile
-      ? `Farmer: ${profile.name || "Farmer"}, State: ${profile.state || "India"}, Farm Size: ${profile.farmSize || "Unknown"} acres, Crops: ${profile.crops || "General"}`
+    const profileInfo = profile && typeof profile === "object"
+      ? `Farmer: ${String(profile.name || "Farmer").slice(0, 100)}, State: ${String(profile.state || "India").slice(0, 100)}, Farm Size: ${String(profile.farmSize || "Unknown").slice(0, 50)} acres, Crops: ${String(profile.crops || "General").slice(0, 200)}`
       : "General Indian farmer";
 
     const prompt = `${profileInfo}\n\nList top 5 most relevant Indian government agricultural schemes for this farmer. Respond in valid JSON array:\n[{"name":"scheme name","benefit":"benefit description","eligibility":["point 1"],"how_to_apply":["step 1"],"website":"official URL"}]\nRespond in ${langName}.`;
