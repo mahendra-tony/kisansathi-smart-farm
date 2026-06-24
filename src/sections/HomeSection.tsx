@@ -21,7 +21,7 @@ interface Scheme {
   website: string;
 }
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+
 
 const HomeSection = () => {
   const { user } = useAuth();
@@ -109,25 +109,21 @@ const HomeSection = () => {
     await saveMessage("user", text);
 
     try {
-      const resp = await fetch(CHAT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke("chat", {
+        body: {
           messages: newMessages.map(m => ({ role: m.role, content: m.content })),
           language: lang,
           profile: getProfile(),
-        }),
+        },
       });
 
-      const data = await resp.json();
-      if (data.response) {
+      if (error) {
+        toast.error("Failed to connect. Please try again.");
+      } else if (data?.response) {
         setMessages(prev => [...prev, { role: "assistant", content: data.response }]);
         await saveMessage("assistant", data.response);
       } else {
-        toast.error(data.error || "Sorry, please try again.");
+        toast.error(data?.error || "Sorry, please try again.");
       }
     } catch {
       toast.error("Failed to connect. Please try again.");
