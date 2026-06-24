@@ -1,23 +1,57 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const MAX_BASE64_LEN = 14_000_000; // ~10 MB
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  try {
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const { data: claims, error: authErr } = await sb.auth.getClaims(authHeader.replace("Bearer ", ""));
+    if (authErr || !claims?.claims?.sub) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  } catch {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
     const { imageBase64, language } = await req.json();
 
-    if (!imageBase64) {
+    if (!imageBase64 || typeof imageBase64 !== "string") {
       return new Response(
         JSON.stringify({ error: "Please upload a crop photo." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+    if (imageBase64.length > MAX_BASE64_LEN) {
+      return new Response(
+        JSON.stringify({ error: "Image too large (max ~10 MB)." }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    if (language !== undefined && typeof language !== "string") {
+      return new Response(JSON.stringify({ error: "Invalid language" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -50,31 +84,19 @@ Respond ONLY with valid JSON (no markdown, no code fences) with these exact keys
 
 CRITICAL: NEVER recommend banned pesticides: Endosulfan, Monocrotophos, Methyl Parathion, Carbofuran, Phorate, Triazophos, Dimethoate.${langPrompt}`;
 
-    // 1 second delay
     await new Promise((r) => setTimeout(r, 1000));
 
     const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${API_KEY}`,
-        "Content-Type": "application/json",
-      },
+      headers: { "Authorization": `Bearer ${API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
-          {
-            role: "system",
-            content: "You are an expert plant pathologist specializing in Indian agriculture. Always respond with valid JSON only.",
-          },
+          { role: "system", content: "You are an expert plant pathologist specializing in Indian agriculture. Always respond with valid JSON only." },
           {
             role: "user",
             content: [
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`,
-                },
-              },
+              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${imageBase64}` } },
               { type: "text", text: prompt },
             ],
           },
@@ -85,7 +107,6 @@ CRITICAL: NEVER recommend banned pesticides: Endosulfan, Monocrotophos, Methyl P
     if (resp.status === 429) {
       console.warn("Rate limited, retrying in 3s...");
       await new Promise((r) => setTimeout(r, 3000));
-      // Simple retry - just throw and let the catch handle it
       throw new Error("Rate limited");
     }
 
@@ -106,7 +127,6 @@ CRITICAL: NEVER recommend banned pesticides: Endosulfan, Monocrotophos, Methyl P
       result = { raw: content };
     }
 
-    // Filter banned pesticides
     const BANNED = ["endosulfan", "monocrotophos", "methyl parathion", "carbofuran", "phorate", "triazophos", "dimethoate"];
     if (result.medicines) {
       result.medicines = result.medicines.map((m: any) => {
