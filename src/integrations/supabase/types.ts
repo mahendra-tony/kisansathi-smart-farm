@@ -227,25 +227,34 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          farm_size: string | null
           full_name: string | null
           id: string
           location: string | null
+          main_crops: string | null
           phone: string | null
+          village: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          farm_size?: string | null
           full_name?: string | null
           id: string
           location?: string | null
+          main_crops?: string | null
           phone?: string | null
+          village?: string | null
         }
         Update: {
           created_at?: string
+          farm_size?: string | null
           full_name?: string | null
           id?: string
           location?: string | null
+          main_crops?: string | null
           phone?: string | null
+          village?: string | null
         }
         Relationships: []
       }
